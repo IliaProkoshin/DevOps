@@ -1,0 +1,9 @@
+# Плагины Jenkins для пайплайна ЛР4
+ansible                  # Ansible-плагин: шаги ansiblePlaybook
+git                      # чекаут репозитория по SCM (Jenkinsfile)
+workflow-aggregator      # Jenkins Pipeline (declarative pipeline)
+configuration-as-code     # конфигурация Jenkins как код (jenkins.yaml)
+job-dsl                  # создание джоб из конфигурации как код
+credentials              # хранилище учетных данных (SSH-ключ, vault-пароль)
+ssh-credentials          # тип учетной данных "SSH Username with private key"
+plain-credentials        # тип учетной данных "Secret text" (пароль vault)

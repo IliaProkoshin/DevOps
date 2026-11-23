@@ -1,0 +1,59 @@
+# Конфигурация Jenkins как код (Configuration as Code).
+# Файл монтируется в контейнер и загружается при каждом старте Jenkins:
+# - учетная запись администратора;
+# - инструмент Ansible (для Ansible-плагина);
+# - SSH-ключ ноды и пароль ansible-vault в хранилище учетных данных;
+# - Pipeline-джоба deploy-microservices, читающая Jenkinsfile из репозитория.
+jenkins:
+  systemMessage: "Jenkins ЛР4 - CI/CD пайплайн развертывания микросервисов"
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: admin123
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+# Инструмент Ansible: путь к каталогу с ansible-playbook в контейнере
+tool:
+  ansible:
+    installations:
+      - name: ansible
+        home: /usr/local/bin
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          # SSH-ключ, которым Jenkins подключается к ноде host01
+          # (пользователь ansible, публичная часть добавлена в authorized_keys)
+          - basicSSHUserPrivateKey:
+              scope: GLOBAL
+              id: node-ssh-key
+              username: ansible
+              description: "SSH-ключ Jenkins -> нода host01"
+              privateKeySource:
+                directEntry:
+                  privateKey: ${readFile:/opt/devops-repo/jenkins/secrets/id_ed25519}
+          # Пароль для расшифровки vault-файлов Ansible-проекта ЛР3
+          - string:
+              scope: GLOBAL
+              id: ansible-vault-password
+              description: "Пароль ansible-vault"
+              text: "devops123"
+
+# Pipeline-джоба: читает groovy-скрипт Jenkinsfile из репозитория DevOps
+jobs:
+  - pipelineJob:
+      name: deploy-microservices
+      description: "Развертывание и запуск микросервисов frontend/backend через Ansible (ЛР4)"
+      definition:
+        scm:
+          git:
+            url: /opt/devops-repo
+            branches:
+              - name: "*/main"
+        scriptPath: Jenkinsfile

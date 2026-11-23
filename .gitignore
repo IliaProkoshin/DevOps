@@ -5,3 +5,6 @@
 .vscode/
 Thumbs.db
 desktop.ini
+
+# Секреты Jenkins (SSH-ключ) - не публикуются в репозитории
+jenkins/secrets/
