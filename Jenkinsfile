@@ -30,8 +30,7 @@ pipeline {
                     credentialsId: 'node-ssh-key',
                     vaultCredentialsId: 'ansible-vault-password',
                     tags: 'install,clone',
-                    hostKeyChecking: false,
-                    unbufferedOutput: true
+                    hostKeyChecking: false
                 )
             }
         }
@@ -45,8 +44,7 @@ pipeline {
                     credentialsId: 'node-ssh-key',
                     vaultCredentialsId: 'ansible-vault-password',
                     tags: 'start',
-                    hostKeyChecking: false,
-                    unbufferedOutput: true
+                    hostKeyChecking: false
                 )
             }
         }
