@@ -11,8 +11,13 @@ services:
     # 8080 хоста и доступен из Windows по адресу http://localhost:8080
     network_mode: host
     environment:
-      # Отключаем мастер-установку: вся конфигурация задана в jenkins.yaml
-      JAVA_OPTS: -Djenkins.install.runSetupWizard=false
+      # Отключаем мастер-установку: вся конфигурация задана в jenkins.yaml.
+      # ALLOW_LOCAL_CHECKOUT разрешает git-плагину чекаут Jenkinsfile из
+      # локального каталога /opt/devops-repo (репозиторий монтируется в
+      # контейнер, публикация наружу не требуется)
+      JAVA_OPTS: >-
+        -Djenkins.install.runSetupWizard=false
+        -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true
       CASC_JENKINS_CONFIG: /etc/jenkins/casc/jenkins.yaml
     volumes:
       - jenkins_home:/var/jenkins_home

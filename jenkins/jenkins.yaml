@@ -43,17 +43,25 @@ credentials:
               scope: GLOBAL
               id: ansible-vault-password
               description: "Пароль ansible-vault"
-              text: "devops123"
+              secret: "devops123"
 
-# Pipeline-джоба: читает groovy-скрипт Jenkinsfile из репозитория DevOps
+# Pipeline-джоба: читает groovy-скрипт Jenkinsfile из репозитория DevOps.
+# Каждый элемент jobs - mapping {symbol: скрипт}; symbol "script" = inline Job DSL.
 jobs:
-  - pipelineJob:
-      name: deploy-microservices
-      description: "Развертывание и запуск микросервисов frontend/backend через Ansible (ЛР4)"
-      definition:
-        scm:
-          git:
-            url: /opt/devops-repo
-            branches:
-              - name: "*/main"
-        scriptPath: Jenkinsfile
+  - script: |
+      pipelineJob('deploy-microservices') {
+        description('Развертывание и запуск микросервисов frontend/backend через Ansible (ЛР4)')
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote {
+                  url('/opt/devops-repo')
+                }
+                branches('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+      }
