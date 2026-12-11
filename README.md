@@ -24,11 +24,8 @@ Docker Desktop (Docker Engine + Docker Compose v2)
 ## Запуск
 
 ```bash
-# Клонировать репозиторий вместе с подмодулями
 git clone --recurse-submodules https://github.com/IliaProkoshin/DevOps.git
 cd DevOps
-
-# Собрать образы и запустить контейнеры
 docker compose up --build -d
 ```
 
@@ -49,10 +46,8 @@ docker compose down -v
 ## Проверка взаимодействия
 
 ```bash
-# Отправить данные через API фронтенда
 curl -X POST http://127.0.0.1:5000/api/data -H "Content-Type: application/json" -d "{\"text\": \"Привет из Docker\"}"
 
-# Прочитать сохраненные данные
 curl http://127.0.0.1:5000/api/data
 ```
 
@@ -78,13 +73,10 @@ wsl -d Ubuntu-22.04 --exec sleep infinity
 cd ansible
 ansible-galaxy collection install -r requirements.yml
 
-# docker + clone + запуск сервисов
 ansible-playbook run_playbook.yml --ask-vault-pass --tags deploy
 
-# Только запуск сервисов
 ansible-playbook run_playbook.yml --ask-vault-pass --tags start
 
-# Только остановка сервисов
 ansible-playbook run_playbook.yml --ask-vault-pass --tags stop
 ```
 
@@ -115,15 +107,12 @@ DevOps/
 ### Развертывание Jenkins
 
 ```bash
-# 1. SSH-ключ, которым Jenkins будет подключаться к ноде host01
 mkdir -p jenkins/secrets
 ssh-keygen -t ed25519 -N "" -f jenkins/secrets/id_ed25519 -C jenkins@lab4
 
-# 2. На ноде (WSL Ubuntu-22.04, пользователь ansible) - разрешить доступ:
 cat /mnt/d/DevOps_PROKOSHIN/Лабораторная\ работа\ 4/DevOps/jenkins/secrets/id_ed25519.pub \
   >> ~/.ssh/authorized_keys
 
-# 3. Сборка образа и запуск контейнера (в корне репозитория)
 docker compose -f jenkins/docker-compose.yml up -d --build
 ```
 
@@ -143,25 +132,16 @@ curl -u admin:admin123 -X POST \
 
 Этапы пайплайна:
 
-1. **Подготовка окружения** - `ansible-playbook --tags install,clone`
-   (п. 3.2.1 и 3.2.2 ЛР3: Docker/Compose на ноде, клонирование репозиториев);
-2. **Запуск приложений** - `ansible-playbook --tags start`
-   (п. 3.2.3 ЛР3: `docker compose up` на ноде).
-
-SSH-ключ и пароль ansible-vault Jenkins берет из хранилища учетных данных
-(заданы в `jenkins/jenkins.yaml`), поэтому пароль вводить не нужно.
+1. **Подготовка окружения** - `ansible-playbook --tags install,clone`;
+2. **Запуск приложений** - `ansible-playbook --tags start`.
 
 ### Проверка работоспособности
 
 ```bash
-# Состояние контейнеров на ноде
 wsl -d Ubuntu-22.04 --exec bash -c "cd /opt/devops && docker compose ps"
 
-# Отправить и прочитать данные через API фронтенда
 curl -X POST http://localhost:5000/api/data \
   -H "Content-Type: application/json" -d '{"text": "Jenkins lab 4"}'
 curl http://localhost:5000/api/data
 ```
-
-Страница приложения: <http://localhost:5000>
-
+Страница приложения <http://localhost:5000>
