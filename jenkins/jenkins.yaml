@@ -1,9 +1,3 @@
-# Конфигурация Jenkins как код (Configuration as Code).
-# Файл монтируется в контейнер и загружается при каждом старте Jenkins:
-# - учетная запись администратора;
-# - инструмент Ansible (для Ansible-плагина);
-# - SSH-ключ ноды и пароль ansible-vault в хранилище учетных данных;
-# - Pipeline-джоба deploy-microservices, читающая Jenkinsfile из репозитория.
 jenkins:
   systemMessage: "Jenkins ЛР4 - CI/CD пайплайн развертывания микросервисов"
   numExecutors: 2
@@ -16,20 +10,15 @@ jenkins:
   authorizationStrategy:
     loggedInUsersCanDoAnything:
       allowAnonymousRead: false
-
-# Инструмент Ansible: путь к каталогу с ansible-playbook в контейнере
 tool:
   ansible:
     installations:
       - name: ansible
         home: /usr/local/bin
-
 credentials:
   system:
     domainCredentials:
       - credentials:
-          # SSH-ключ, которым Jenkins подключается к ноде host01
-          # (пользователь ansible, публичная часть добавлена в authorized_keys)
           - basicSSHUserPrivateKey:
               scope: GLOBAL
               id: node-ssh-key
@@ -38,19 +27,15 @@ credentials:
               privateKeySource:
                 directEntry:
                   privateKey: ${readFile:/opt/devops-repo/jenkins/secrets/id_ed25519}
-          # Пароль для расшифровки vault-файлов Ansible-проекта ЛР3
           - string:
               scope: GLOBAL
               id: ansible-vault-password
               description: "Пароль ansible-vault"
               secret: "devops123"
-
-# Pipeline-джоба: читает groovy-скрипт Jenkinsfile из репозитория DevOps.
-# Каждый элемент jobs - mapping {symbol: скрипт}; symbol "script" = inline Job DSL.
 jobs:
   - script: |
       pipelineJob('deploy-microservices') {
-        description('Развертывание и запуск микросервисов frontend/backend через Ansible (ЛР4)')
+        description('Развертывание и запуск микросервисов frontend/backend через Ansible')
         definition {
           cpsScm {
             scm {

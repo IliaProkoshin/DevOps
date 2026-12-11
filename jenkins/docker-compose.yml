@@ -5,16 +5,8 @@ services:
       dockerfile: jenkins/Dockerfile
     image: devops-jenkins:1.0
     container_name: jenkins
-    # Сетевой режим host нужен, чтобы пайплайн подключался к ноде host01
-    # по адресу 127.0.0.1:22 - ровно так, как задано в инвентаре
-    # ansible/hosts. Веб-интерфейс Jenkins при этом публикуется на порту
-    # 8080 хоста и доступен из Windows по адресу http://localhost:8080
     network_mode: host
     environment:
-      # Отключаем мастер-установку: вся конфигурация задана в jenkins.yaml.
-      # ALLOW_LOCAL_CHECKOUT разрешает git-плагину чекаут Jenkinsfile из
-      # локального каталога /opt/devops-repo (репозиторий монтируется в
-      # контейнер, публикация наружу не требуется)
       JAVA_OPTS: >-
         -Djenkins.install.runSetupWizard=false
         -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true
@@ -22,9 +14,6 @@ services:
     volumes:
       - jenkins_home:/var/jenkins_home
       - ./jenkins.yaml:/etc/jenkins/casc/jenkins.yaml:ro
-      # Репозиторий DevOps монтируется в контейнер: джоба читает из него
-      # Jenkinsfile (Pipeline script from SCM), а конфигурация как код
-      # берет отсюда SSH-ключ для подключения к ноде
       - ../:/opt/devops-repo
     restart: always
 
